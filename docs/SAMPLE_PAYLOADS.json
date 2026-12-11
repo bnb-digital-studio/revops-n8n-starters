@@ -1,0 +1,153 @@
+{
+  "_notes": "Test payloads for cURL / Postman / n8n Webhook testing across Free 01-03 and Pro 01-12.",
+  "free_01_valid_lead": {
+    "endpoint": "/webhook/revops/inbound-validate",
+    "payload": {
+      "email": "alex.rivera@acmesaas.io",
+      "full_name": "Alex Rivera",
+      "company": "Acme SaaS Inc",
+      "source": "pricing_page",
+      "event_type": "demo_requested",
+      "event_id": "evt_demo_2026_0001"
+    }
+  },
+  "free_01_invalid_payload": {
+    "endpoint": "/webhook/revops/inbound-validate",
+    "payload": {
+      "email": "not-an-email",
+      "source": ""
+    }
+  },
+  "free_02_enrichment_corporate": {
+    "endpoint": "/webhook/revops/enrich-score",
+    "payload": {
+      "email": "maya@stripe.com",
+      "job_title": "VP of Revenue Operations",
+      "company": "Stripe"
+    }
+  },
+  "free_02_enrichment_free_mail": {
+    "endpoint": "/webhook/revops/enrich-score",
+    "payload": {
+      "email": "freelancer.test@gmail.com",
+      "job_title": "Consultant"
+    }
+  },
+  "free_03_batch_upsert": {
+    "endpoint": "/webhook/revops/crm-batch-upsert",
+    "payload": {
+      "crmTarget": "hubspot",
+      "records": [
+        {
+          "email": "alex.rivera@acmesaas.io",
+          "firstName": "Alex",
+          "lastName": "Rivera",
+          "company": "Acme SaaS Inc",
+          "icpScore": 88
+        },
+        {
+          "email": "jordan.lee@cloudscale.dev",
+          "firstName": "Jordan",
+          "lastName": "Lee",
+          "company": "CloudScale Dev",
+          "icpScore": 72
+        }
+      ]
+    }
+  },
+  "pro_01_inbound_lead": {
+    "endpoint": "/webhook/revops/pro/inbound-lead",
+    "headers": {
+      "x-revops-token": "REPLACE_IF_REVOPS_WEBHOOK_SECRET_SET"
+    },
+    "payload": {
+      "email": "vp.ops@linear.app",
+      "full_name": "Taylor Chen",
+      "company": "Linear",
+      "job_title": "Head of RevOps",
+      "source": "demo_form",
+      "event_type": "demo_requested",
+      "utm_source": "google",
+      "utm_medium": "cpc",
+      "utm_campaign": "revops_automation_q4"
+    }
+  },
+  "pro_05_pipedrive_deal_sync": {
+    "endpoint": "/webhook/revops/pro/pipedrive-sync",
+    "payload": {
+      "records": [
+        {
+          "email": "vp.ops@linear.app",
+          "fullName": "Taylor Chen",
+          "company": "Linear",
+          "stage": "demo_scheduled",
+          "dealValue": 18000,
+          "currency": "USD"
+        }
+      ]
+    }
+  },
+  "pro_09_calendar_no_show": {
+    "endpoint": "/webhook/revops/pro/calendar-events",
+    "payload": {
+      "triggerEvent": "MEETING_NO_SHOW",
+      "payload": {
+        "uid": "cal_bk_99812",
+        "startTime": "2026-12-11T16:00:00Z",
+        "attendees": [
+          {
+            "name": "Taylor Chen",
+            "email": "vp.ops@linear.app"
+          }
+        ]
+      }
+    }
+  },
+  "pro_10_stripe_checkout_completed": {
+    "endpoint": "/webhook/revops/pro/payment-webhook",
+    "payload": {
+      "id": "evt_stripe_123456",
+      "type": "checkout.session.completed",
+      "data": {
+        "object": {
+          "id": "cs_live_98765",
+          "amount_total": 7900,
+          "currency": "usd",
+          "customer_details": {
+            "email": "vp.ops@linear.app",
+            "name": "Taylor Chen"
+          }
+        }
+      }
+    }
+  },
+  "pro_10_dodo_payment_succeeded": {
+    "endpoint": "/webhook/revops/pro/payment-webhook",
+    "payload": {
+      "type": "payment.succeeded",
+      "data": {
+        "payment_id": "pay_dodo_554433",
+        "total_amount": 4900,
+        "currency": "USD",
+        "customer": {
+          "email": "founder@acmesaas.io",
+          "name": "Sam Patel"
+        }
+      }
+    }
+  },
+  "pro_12_dlq_ingest": {
+    "endpoint": "/webhook/revops/pro/dlq-ingest",
+    "payload": {
+      "workflowName": "Pro 04 - HubSpot CRM Idempotent Upsert",
+      "executionId": "exec_88120",
+      "failedNode": "HubSpot Upsert Contact",
+      "errorMessage": "429 Too Many Requests",
+      "replayUrl": "https://n8n.example.com/webhook/revops/pro/hubspot-sync",
+      "payload": {
+        "email": "vp.ops@linear.app",
+        "company": "Linear"
+      }
+    }
+  }
+}

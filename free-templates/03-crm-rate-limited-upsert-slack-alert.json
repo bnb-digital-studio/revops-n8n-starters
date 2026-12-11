@@ -1,0 +1,527 @@
+{
+  "name": "Free 03 - Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Free RevOps Atomic Workflow #3: Rate-Limited CRM Upsert & Slack Alert\n\n### What this solves\nPrevents CRM API `429 Too Many Requests` errors when syncing lead batches into HubSpot or Notion, with per-item failure isolation and a clean Slack summary.\n\n### Setup (3 minutes)\n1. Set `REVOPS_CRM_TARGET` (`hubspot` or `notion`) and `REVOPS_NOTION_CRM_DB_ID` if using Notion.\n2. Connect **HubSpot OAuth2** (or **Notion API**) and **Slack RevOps Bot** credentials.\n3. Trigger via Subworkflow call or POST `{ \"records\": [{ \"email\": \"...\", \"firstName\": \"...\" }] }` to `/revops/crm-batch-upsert`.\n\n### Upgrade to the Pro Pack\nNeed Pipedrive deal sync, Stripe revenue attribution, demo no-show recovery, and dead-letter replay? Get all 12 production workflows in the **RevOps n8n Production Pack**.",
+        "height": 360,
+        "width": 470,
+        "color": 5
+      },
+      "id": "33333333-3333-4333-8333-333333333001",
+      "name": "Sticky Note - CRM Rate Limiter Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revops/crm-batch-upsert",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "33333333-3333-4333-8333-333333333002",
+      "name": "Webhook Batch Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -300,
+        60
+      ],
+      "webhookId": "revops-free-03-crm-batch-upsert"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "33333333-3333-4333-8333-333333333003",
+      "name": "Subworkflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -300,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all();\nconst normalized = [];\nconst targetDefault = ($env.REVOPS_CRM_TARGET || 'hubspot').toLowerCase();\n\nfor (const item of inputItems) {\n  const payload = (item.json && typeof item.json.body === 'object' && item.json.body !== null) ? item.json.body : item.json;\n  const list = Array.isArray(payload.records) ? payload.records : [payload];\n  for (const rec of list) {\n    if (!rec || !rec.email) continue;\n    normalized.push({\n      json: {\n        email: String(rec.email).trim().toLowerCase(),\n        firstName: String(rec.firstName || rec.first_name || '').trim(),\n        lastName: String(rec.lastName || rec.last_name || '').trim(),\n        company: String(rec.company || '').trim(),\n        icpScore: Number(rec.icpScore || rec.icp_score || 0),\n        crmTarget: String(rec.crmTarget || payload.crmTarget || targetDefault).toLowerCase()\n      }\n    });\n  }\n}\n\nreturn normalized;"
+      },
+      "id": "33333333-3333-4333-8333-333333333004",
+      "name": "Normalize Batch Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "33333333-3333-4333-8333-333333333005",
+      "name": "Split In Batches (Rate Limiter)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        220,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.crmTarget }}",
+                    "rightValue": "hubspot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hubspot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.crmTarget }}",
+                    "rightValue": "notion",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "notion"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "33333333-3333-4333-8333-333333333006",
+      "name": "Route CRM Target",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $json.firstName }}",
+          "lastName": "={{ $json.lastName }}",
+          "companyName": "={{ $json.company }}"
+        }
+      },
+      "id": "33333333-3333-4333-8333-333333333007",
+      "name": "HubSpot Upsert Contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        760,
+        140
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "REPLACE_WITH_HUBSPOT_CREDENTIAL_ID",
+          "name": "HubSpot OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "value": "={{ $env.REVOPS_NOTION_CRM_DB_ID || 'REPLACE_WITH_NOTION_DB_ID' }}",
+          "mode": "id"
+        },
+        "title": "={{ $json.company || $json.email }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Email|email",
+              "emailValue": "={{ $json.email }}"
+            },
+            {
+              "key": "ICP Score|number",
+              "numberValue": "={{ $json.icpScore }}"
+            }
+          ]
+        }
+      },
+      "id": "33333333-3333-4333-8333-333333333008",
+      "name": "Notion Create CRM Record",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        360
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_WITH_NOTION_CREDENTIAL_ID",
+          "name": "Notion RevOps Integration"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nreturn [{\n  json: {\n    status: 'failed',\n    email: item.email || 'unknown',\n    error: item.error?.message || 'CRM upsert failed after retries'\n  }\n}];"
+      },
+      "id": "33333333-3333-4333-8333-333333333009",
+      "name": "Capture Failed Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1.2,
+        "unit": "seconds"
+      },
+      "id": "33333333-3333-4333-8333-333333333010",
+      "name": "Wait Rate-Limit Window",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const allResults = $input.all().map(i => i.json);\nconst failed = allResults.filter(r => r.status === 'failed');\nconst succeeded = allResults.length - failed.length;\n\nreturn [{\n  json: {\n    total: allResults.length,\n    succeeded,\n    failedCount: failed.length,\n    summaryText: `:white_check_mark: *CRM Batch Upsert Complete*\\n*Total Processed:* ${allResults.length}\\n*Succeeded:* ${succeeded}\\n*Failed:* ${failed.length}`\n  }\n}];"
+      },
+      "id": "33333333-3333-4333-8333-333333333011",
+      "name": "Build Batch Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $env.REVOPS_SLACK_ALERTS_CHANNEL || 'C000REVOPS' }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.summaryText }}",
+        "otherOptions": {}
+      },
+      "id": "33333333-3333-4333-8333-333333333012",
+      "name": "Send Slack Batch Summary",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        -20
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack RevOps Bot"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "33333333-3333-4333-8333-333333333013",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{\n  json: {\n    text: `:rotating_light: *CRM Rate-Limited Upsert Error*\\n*Node:* ${err.execution?.lastNodeExecuted || 'unknown'}\\n*Error:* ${err.execution?.error?.message || 'Unknown error'}`\n  }\n}];"
+      },
+      "id": "33333333-3333-4333-8333-333333333014",
+      "name": "Format CRM Error Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $env.REVOPS_SLACK_ALERTS_CHANNEL || 'C000REVOPS' }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "33333333-3333-4333-8333-333333333015",
+      "name": "Send Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        540
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack RevOps Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Batch Intake": {
+      "main": [
+        [
+          {
+            "node": "Normalize Batch Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subworkflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Batch Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Batch Records": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches (Rate Limiter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches (Rate Limiter)": {
+      "main": [
+        [
+          {
+            "node": "Build Batch Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route CRM Target",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route CRM Target": {
+      "main": [
+        [
+          {
+            "node": "HubSpot Upsert Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notion Create CRM Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot Upsert Contact": {
+      "main": [
+        [
+          {
+            "node": "Wait Rate-Limit Window",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Failed Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion Create CRM Record": {
+      "main": [
+        [
+          {
+            "node": "Wait Rate-Limit Window",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Failed Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capture Failed Record": {
+      "main": [
+        [
+          {
+            "node": "Wait Rate-Limit Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Rate-Limit Window": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches (Rate Limiter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Batch Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Batch Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format CRM Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format CRM Error Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "a1b2c3d4-3333-4333-8333-000000000003",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "revops"
+    },
+    {
+      "name": "crm"
+    },
+    {
+      "name": "rate-limiting"
+    }
+  ]
+}

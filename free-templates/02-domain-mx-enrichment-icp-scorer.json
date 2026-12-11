@@ -1,0 +1,487 @@
+{
+  "name": "Free 02 - Domain MX Enrichment & AI Structured ICP Scorer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Free RevOps Atomic Workflow #2: Domain MX Enrichment & AI ICP Scorer\n\n### What this solves\nScores inbound B2B leads before they touch your CRM using zero-cost Cloudflare DNS-over-HTTPS MX lookups, homepage metadata extraction, and deterministic + AI JSON Schema scoring.\n\n### Setup (3 minutes)\n1. Connect your **OpenAI API** credential on **AI Structured ICP Scorer** (or disable AI and rely on the built-in deterministic fallback branch).\n2. POST `{ \"email\": \"alex@stripe.com\" }` or `{ \"domain\": \"stripe.com\" }` to `/revops/enrich-score`.\n3. Free webmail domains (`gmail.com`, `outlook.com`, etc.) are automatically flagged and scored without wasting AI tokens.\n\n### Upgrade to the Pro Pack\nWant automated HubSpot/Pipedrive/Notion syncing, Slack hot-lead approvals, and personalized email drafting? Get the **RevOps n8n Production Pack**.",
+        "height": 360,
+        "width": 460,
+        "color": 6
+      },
+      "id": "22222222-2222-4222-8222-222222222001",
+      "name": "Sticky Note - Enrichment Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -500,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revops/enrich-score",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222002",
+      "name": "Webhook Lead Domain Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        140
+      ],
+      "webhookId": "revops-free-02-enrich-score"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = (raw && typeof raw.body === 'object' && raw.body !== null) ? raw.body : raw;\n\nconst freeProviders = new Set([\n  'gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com',\n  'live.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com', 'gmx.com'\n]);\n\nlet domain = typeof body.domain === 'string' ? body.domain.trim().toLowerCase() : '';\ndomain = domain.replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0].split(':')[0];\n\nconst email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';\nif (!domain && email.includes('@')) {\n  domain = email.split('@')[1].trim();\n}\n\nconst isValidDomain = /^[a-z0-9.-]+\\.[a-z]{2,}$/.test(domain);\nconst isFreeEmail = !isValidDomain || freeProviders.has(domain);\n\nreturn [{\n  json: {\n    email: email || null,\n    domain: isValidDomain ? domain : null,\n    isValidDomain,\n    isFreeEmail,\n    isCorporate: isValidDomain && !isFreeEmail,\n    jobTitle: typeof body.job_title === 'string' ? body.job_title.trim() : '',\n    companyInput: typeof body.company === 'string' ? body.company.trim() : ''\n  }\n}];"
+      },
+      "id": "22222222-2222-4222-8222-222222222003",
+      "name": "Extract Corporate Domain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-corp-domain",
+              "leftValue": "={{ $json.isCorporate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222004",
+      "name": "Is Corporate Domain?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nreturn [{\n  json: {\n    domain: lead.domain,\n    email: lead.email,\n    icpScore: 15,\n    tier: 'C',\n    mailProvider: 'free_or_invalid',\n    signals: ['Free webmail or invalid corporate domain'],\n    aiAnalysis: {\n      fit_score: 0,\n      tier: 'C',\n      industry_guess: 'Unknown (Free Email)',\n      icp_reasons: ['Submitted with non-corporate email domain; skipped LLM enrichment'],\n      recommended_action: 'nurture_sequence'\n    }\n  }\n}];"
+      },
+      "id": "22222222-2222-4222-8222-222222222005",
+      "name": "Score Free-Mail Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://cloudflare-dns.com/dns-query?name={{ $json.domain }}&type=MX",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/dns-json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "22222222-2222-4222-8222-222222222006",
+      "name": "DNS MX Lookup (Cloudflare DoH)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://{{ $('Extract Corporate Domain').item.json.domain }}",
+        "options": {
+          "timeout": 6000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 3
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "22222222-2222-4222-8222-222222222007",
+      "name": "Fetch Company Homepage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Extract Corporate Domain').first().json;\nconst dns = $('DNS MX Lookup (Cloudflare DoH)').first().json;\nconst pageData = $input.first().json;\n\nconst answers = Array.isArray(dns.Answer) ? dns.Answer : [];\nconst mxRecords = answers.map(a => String(a.data || '').toLowerCase());\nconst mxJoined = mxRecords.join(' ');\n\nlet mailProvider = 'custom_smtp';\nif (mxJoined.includes('google') || mxJoined.includes('aspmx')) mailProvider = 'google_workspace';\nelse if (mxJoined.includes('outlook') || mxJoined.includes('protection.outlook')) mailProvider = 'microsoft_365';\nelse if (mxJoined.includes('mimecast') || mxJoined.includes('pphosted')) mailProvider = 'enterprise_secure_gateway';\nelse if (mxRecords.length === 0) mailProvider = 'no_mx_found';\n\nconst html = typeof pageData.data === 'string' ? pageData.data : (typeof pageData.body === 'string' ? pageData.body : '');\nconst titleMatch = html.match(/<title[^>]*>([^<]{1,180})<\\/title>/i);\nconst descMatch = html.match(/<meta[^>]*name=[\"']description[\"'][^>]*content=[\"']([^\"']{1,300})[\"']/i);\nconst title = titleMatch ? titleMatch[1].replace(/\\s+/g, ' ').trim() : '';\nconst description = descMatch ? descMatch[1].replace(/\\s+/g, ' ').trim() : '';\nconst lowerHtml = html.toLowerCase();\n\nlet deterministicScore = 10;\nconst signals = [];\nif (mxRecords.length > 0) { deterministicScore += 15; signals.push(`Valid MX (${mailProvider})`); }\nif (mailProvider === 'enterprise_secure_gateway') { deterministicScore += 10; signals.push('Enterprise email security gateway'); }\nif (title) { deterministicScore += 10; signals.push('Active HTTPS website'); }\nif (lowerHtml.includes('pricing') || lowerHtml.includes('demo') || lowerHtml.includes('enterprise')) {\n  deterministicScore += 10;\n  signals.push('B2B SaaS / commercial signals on homepage');\n}\nif (/(vp|head|director|chief|cro|cto|ceo|founder)/i.test(base.jobTitle || '')) {\n  deterministicScore += 5;\n  signals.push('Decision-maker job title');\n}\n\nreturn [{\n  json: {\n    domain: base.domain,\n    email: base.email,\n    jobTitle: base.jobTitle,\n    mailProvider,\n    mxCount: mxRecords.length,\n    siteTitle: title,\n    siteDescription: description,\n    deterministicScore: Math.min(60, deterministicScore),\n    signals\n  }\n}];"
+      },
+      "id": "22222222-2222-4222-8222-222222222008",
+      "name": "Compute Deterministic Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.1, response_format: { type: 'json_schema', json_schema: { name: 'icp_score', strict: true, schema: { type: 'object', properties: { fit_score: { type: 'integer', minimum: 0, maximum: 40 }, tier: { type: 'string', enum: ['A', 'B', 'C'] }, industry_guess: { type: 'string' }, icp_reasons: { type: 'array', items: { type: 'string' } }, recommended_action: { type: 'string', enum: ['fast_track_ae', 'sdr_outreach', 'nurture_sequence'] } }, required: ['fit_score', 'tier', 'industry_guess', 'icp_reasons', 'recommended_action'], additionalProperties: false } } }, messages: [{ role: 'system', content: 'You are a B2B RevOps lead scoring analyst. Score corporate ICP fit from 0 to 40 based on firmographic signals.' }, { role: 'user', content: JSON.stringify({ domain: $json.domain, jobTitle: $json.jobTitle, mailProvider: $json.mailProvider, siteTitle: $json.siteTitle, siteDescription: $json.siteDescription }) }] }) }}",
+        "options": {
+          "timeout": 12000
+        }
+      },
+      "id": "22222222-2222-4222-8222-222222222009",
+      "name": "AI Structured ICP Scorer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI RevOps API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const enriched = $('Compute Deterministic Signals').first().json;\nconst aiRaw = $input.first().json;\nlet aiParsed = { fit_score: 20, tier: 'B', industry_guess: 'B2B Services', icp_reasons: ['AI response parsed with defaults'], recommended_action: 'sdr_outreach' };\ntry {\n  const content = aiRaw.choices?.[0]?.message?.content;\n  if (content) aiParsed = JSON.parse(content);\n} catch (_) {}\n\nconst finalScore = Math.min(100, enriched.deterministicScore + (Number(aiParsed.fit_score) || 0));\nconst finalTier = finalScore >= 75 ? 'A' : (finalScore >= 50 ? 'B' : 'C');\n\nreturn [{\n  json: {\n    domain: enriched.domain,\n    email: enriched.email,\n    icpScore: finalScore,\n    tier: finalTier,\n    mailProvider: enriched.mailProvider,\n    signals: enriched.signals,\n    siteTitle: enriched.siteTitle,\n    aiAnalysis: aiParsed\n  }\n}];"
+      },
+      "id": "22222222-2222-4222-8222-222222222010",
+      "name": "Combine Deterministic + AI Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const enriched = $('Compute Deterministic Signals').first().json;\nconst scaledScore = Math.min(100, Math.round((enriched.deterministicScore / 60) * 100));\nconst tier = scaledScore >= 75 ? 'A' : (scaledScore >= 50 ? 'B' : 'C');\n\nreturn [{\n  json: {\n    domain: enriched.domain,\n    email: enriched.email,\n    icpScore: scaledScore,\n    tier,\n    mailProvider: enriched.mailProvider,\n    signals: [...enriched.signals, 'AI fallback: deterministic scoring applied'],\n    siteTitle: enriched.siteTitle,\n    aiAnalysis: null\n  }\n}];"
+      },
+      "id": "22222222-2222-4222-8222-222222222011",
+      "name": "Deterministic AI Fallback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, enrichment: $json }) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "id": "22222222-2222-4222-8222-222222222012",
+      "name": "Respond 200 Enriched Score",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1800,
+        140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "22222222-2222-4222-8222-222222222013",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{ json: { text: `:warning: *Enrichment Scorer Error*\\nNode: ${err.execution?.lastNodeExecuted || 'unknown'}\\nError: ${err.execution?.error?.message || 'Unknown error'}` } }];"
+      },
+      "id": "22222222-2222-4222-8222-222222222014",
+      "name": "Format Enrichment Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $env.REVOPS_SLACK_ALERTS_CHANNEL || 'C000REVOPS' }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222015",
+      "name": "Notify Ops Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        540
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack RevOps Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Lead Domain Intake": {
+      "main": [
+        [
+          {
+            "node": "Extract Corporate Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Corporate Domain": {
+      "main": [
+        [
+          {
+            "node": "Is Corporate Domain?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Corporate Domain?": {
+      "main": [
+        [
+          {
+            "node": "DNS MX Lookup (Cloudflare DoH)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Score Free-Mail Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Free-Mail Lead": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Enriched Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DNS MX Lookup (Cloudflare DoH)": {
+      "main": [
+        [
+          {
+            "node": "Fetch Company Homepage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Company Homepage": {
+      "main": [
+        [
+          {
+            "node": "Compute Deterministic Signals",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compute Deterministic Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Deterministic Signals": {
+      "main": [
+        [
+          {
+            "node": "AI Structured ICP Scorer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Structured ICP Scorer": {
+      "main": [
+        [
+          {
+            "node": "Combine Deterministic + AI Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deterministic AI Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Deterministic + AI Score": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Enriched Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic AI Fallback": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Enriched Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Enrichment Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Enrichment Error": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "a1b2c3d4-2222-4222-8222-000000000002",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "revops"
+    },
+    {
+      "name": "enrichment"
+    },
+    {
+      "name": "icp-scoring"
+    }
+  ]
+}
