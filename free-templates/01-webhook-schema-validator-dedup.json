@@ -1,9 +1,9 @@
 {
-  "name": "Free 01 - Webhook JSON Schema Validator & SHA-256 Deduplicator",
+  "name": "Webhook JSON Schema Validator & SHA-256 Deduplicator",
   "nodes": [
     {
       "parameters": {
-        "content": "## Free RevOps Atomic Workflow #1: Webhook Validator & SHA-256 Dedup\n\n### What this solves\nPrevents duplicate CRM records and malformed payloads from polluting downstream automations.\n\n### Setup (2 minutes)\n1. Copy the **Inbound Webhook** Production URL after activating.\n2. Send a POST JSON payload with `email` and `source` (see `docs/SAMPLE_PAYLOADS.json`).\n3. Optional: Connect your Slack credential on **Post Error to Slack** for runtime failure alerts.\n\n### Upgrade to the Pro Pack\nNeed full HubSpot/Pipedrive/Notion idempotent sync, AI ICP qualification, Stripe revenue attribution, and dead-letter replay? Get all 12 production workflows in the **RevOps n8n Production Pack**.",
+        "content": "## Webhook JSON Schema Validator & SHA-256 Deduplicator\n\n### What this solves\nPrevents duplicate webhook retries and malformed lead payloads from polluting downstream CRM automations.\n\n### Setup (2 minutes)\n1. Activate the workflow and copy the **Inbound Webhook** Production URL.\n2. Send a POST JSON payload with `email`, `source`, and optional `event_type` / `event_id` (sample payloads: https://github.com/bnb-digital-studio/revops-n8n-starters).\n3. Optional: Connect your Slack credential on **Post Error to Slack** for runtime failure alerts.\n\n### How deduplication works\nUses n8n's native `Crypto` node (SHA-256) and a bounded 24-hour TTL ring buffer in `$getWorkflowStaticData('global')`—zero external Redis or database required.\n\nDocs & full RevOps workflow catalog: https://n8n-revops.pages.dev/",
         "height": 340,
         "width": 440,
         "color": 4

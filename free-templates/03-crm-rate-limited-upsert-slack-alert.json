@@ -1,9 +1,9 @@
 {
-  "name": "Free 03 - Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Alert",
+  "name": "Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary",
   "nodes": [
     {
       "parameters": {
-        "content": "## Free RevOps Atomic Workflow #3: Rate-Limited CRM Upsert & Slack Alert\n\n### What this solves\nPrevents CRM API `429 Too Many Requests` errors when syncing lead batches into HubSpot or Notion, with per-item failure isolation and a clean Slack summary.\n\n### Setup (3 minutes)\n1. Set `REVOPS_CRM_TARGET` (`hubspot` or `notion`) and `REVOPS_NOTION_CRM_DB_ID` if using Notion.\n2. Connect **HubSpot OAuth2** (or **Notion API**) and **Slack RevOps Bot** credentials.\n3. Trigger via Subworkflow call or POST `{ \"records\": [{ \"email\": \"...\", \"firstName\": \"...\" }] }` to `/revops/crm-batch-upsert`.\n\n### Upgrade to the Pro Pack\nNeed Pipedrive deal sync, Stripe revenue attribution, demo no-show recovery, and dead-letter replay? Get all 12 production workflows in the **RevOps n8n Production Pack**.",
+        "content": "## Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary\n\n### What this solves\nPrevents CRM API `429 Too Many Requests` errors when syncing lead batches into HubSpot or Notion, with per-item failure isolation and a clean Slack summary.\n\n### Setup (3 minutes)\n1. Set `REVOPS_CRM_TARGET` (`hubspot` or `notion`) and `REVOPS_NOTION_CRM_DB_ID` if using Notion.\n2. Connect **HubSpot OAuth2** (or **Notion API**) and **Slack RevOps Bot** credentials.\n3. Trigger via Subworkflow call or POST `{ \"records\": [{ \"email\": \"...\", \"firstName\": \"...\" }] }` to `/revops/crm-batch-upsert` (sample payloads: https://github.com/bnb-digital-studio/revops-n8n-starters).\n\nDocs & full RevOps workflow catalog: https://n8n-revops.pages.dev/",
         "height": 360,
         "width": 470,
         "color": 5

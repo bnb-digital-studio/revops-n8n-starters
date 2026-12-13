@@ -1,9 +1,9 @@
 {
-  "name": "Free 02 - Domain MX Enrichment & AI Structured ICP Scorer",
+  "name": "Company Domain MX Enrichment & AI Structured ICP Scorer",
   "nodes": [
     {
       "parameters": {
-        "content": "## Free RevOps Atomic Workflow #2: Domain MX Enrichment & AI ICP Scorer\n\n### What this solves\nScores inbound B2B leads before they touch your CRM using zero-cost Cloudflare DNS-over-HTTPS MX lookups, homepage metadata extraction, and deterministic + AI JSON Schema scoring.\n\n### Setup (3 minutes)\n1. Connect your **OpenAI API** credential on **AI Structured ICP Scorer** (or disable AI and rely on the built-in deterministic fallback branch).\n2. POST `{ \"email\": \"alex@stripe.com\" }` or `{ \"domain\": \"stripe.com\" }` to `/revops/enrich-score`.\n3. Free webmail domains (`gmail.com`, `outlook.com`, etc.) are automatically flagged and scored without wasting AI tokens.\n\n### Upgrade to the Pro Pack\nWant automated HubSpot/Pipedrive/Notion syncing, Slack hot-lead approvals, and personalized email drafting? Get the **RevOps n8n Production Pack**.",
+        "content": "## Company Domain MX Enrichment & AI Structured ICP Scorer\n\n### What this solves\nScores inbound B2B leads before they touch your CRM using zero-cost Cloudflare DNS-over-HTTPS MX lookups, homepage metadata extraction, and deterministic + AI JSON Schema scoring.\n\n### Setup (3 minutes)\n1. Connect your **OpenAI API** credential on **AI Structured ICP Scorer** (or disable AI and rely on the built-in deterministic fallback branch).\n2. POST `{ \"email\": \"alex@stripe.com\" }` or `{ \"domain\": \"stripe.com\" }` to `/revops/enrich-score` (sample payloads: https://github.com/bnb-digital-studio/revops-n8n-starters).\n3. Free webmail domains (`gmail.com`, `outlook.com`, etc.) are automatically flagged and scored without wasting AI tokens.\n\nDocs & full RevOps workflow catalog: https://n8n-revops.pages.dev/",
         "height": 360,
         "width": 460,
         "color": 6
