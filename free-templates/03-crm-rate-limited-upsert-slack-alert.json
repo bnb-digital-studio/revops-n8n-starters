@@ -2,20 +2,84 @@
   "name": "Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary",
   "nodes": [
     {
-      "parameters": {
-        "content": "## Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary\n\n### What this solves\nPrevents CRM API `429 Too Many Requests` errors when syncing lead batches into HubSpot or Notion, with per-item failure isolation and a clean Slack summary.\n\n### Setup (3 minutes)\n1. Set `REVOPS_CRM_TARGET` (`hubspot` or `notion`) and `REVOPS_NOTION_CRM_DB_ID` if using Notion.\n2. Connect **HubSpot OAuth2** (or **Notion API**) and **Slack RevOps Bot** credentials.\n3. Trigger via Subworkflow call or POST `{ \"records\": [{ \"email\": \"...\", \"firstName\": \"...\" }] }` to `/revops/crm-batch-upsert` (sample payloads: https://github.com/bnb-digital-studio/revops-n8n-starters).\n\nDocs & full RevOps workflow catalog: https://n8n-revops.pages.dev/",
-        "height": 360,
-        "width": 470,
-        "color": 5
-      },
       "id": "33333333-3333-4333-8333-333333333001",
-      "name": "Sticky Note - CRM Rate Limiter Setup",
+      "name": "Sticky Note - CRM Rate Limiter Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -520,
-        -280
-      ]
+        -940,
+        -100
+      ],
+      "parameters": {
+        "content": "## Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary\n\n### How it works\n- Accepts lead batches either via **Webhook Batch Intake** or **Subworkflow Trigger** and normalizes each record.\n- Uses **Split In Batches (Rate Limiter)** (`5` records per batch) paired with a **Wait** window so HubSpot and Notion APIs never return `429 Too Many Requests`.\n- Isolates failed CRM writes via `continueErrorOutput` so one bad contact never halts the batch, then posts a consolidated run summary to Slack.\n\n### Setup\n1. Set environment variables: `REVOPS_CRM_TARGET` (`hubspot` or `notion`), `REVOPS_NOTION_CRM_DB_ID` (when using Notion), and `REVOPS_SLACK_ALERTS_CHANNEL`.\n2. Connect your **HubSpot OAuth2** (or **Notion API**) credential and **Slack RevOps Bot** credential.\n3. Trigger manually, call as a sub-workflow, or POST `{ \"records\": [{ \"email\": \"lead@acme.com\", \"firstName\": \"Alex\" }] }` to `/revops/crm-batch-upsert`.\n\n### Customization\n- Tune `batchSize` on **Split In Batches** or the pause duration in **Wait Rate-Limit Window** to match your CRM API tier.",
+        "width": 540,
+        "height": 640,
+        "color": 1
+      }
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333101",
+      "name": "Sticky Note - Batch Intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        -100
+      ],
+      "parameters": {
+        "content": "### 1. Dual Triggers & Normalization\nAccepts webhook JSON arrays or parent sub-workflow items and standardizes target CRM routing.",
+        "width": 480,
+        "height": 480,
+        "color": 5
+      }
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333102",
+      "name": "Sticky Note - Rate-Limited Loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        20
+      ],
+      "parameters": {
+        "content": "### 2. Rate-Limited Upsert Loop (5/batch + Error Isolation)\nRoutes each record to HubSpot or Notion, captures per-item write errors without aborting, and pauses between batches.",
+        "width": 1260,
+        "height": 520,
+        "color": 6
+      }
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333103",
+      "name": "Sticky Note - Slack Summary",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -320
+      ],
+      "parameters": {
+        "content": "### 3. Batch Completion Summary\nAggregates synced vs failed counts after the final batch and notifies Slack.",
+        "width": 520,
+        "height": 300,
+        "color": 4
+      }
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333104",
+      "name": "Sticky Note - CRM Error Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        560
+      ],
+      "parameters": {
+        "content": "### 4. Global Error Handler\nSends execution diagnostics to Slack if an unexpected failure occurs outside item error isolation.",
+        "width": 720,
+        "height": 280,
+        "color": 3
+      }
     },
     {
       "parameters": {
@@ -250,7 +314,7 @@
       "typeVersion": 2,
       "position": [
         480,
-        -20
+        -160
       ]
     },
     {
@@ -272,7 +336,7 @@
       "typeVersion": 2.2,
       "position": [
         760,
-        -20
+        -160
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -292,7 +356,7 @@
       "typeVersion": 1,
       "position": [
         -300,
-        540
+        680
       ]
     },
     {
@@ -305,7 +369,7 @@
       "typeVersion": 2,
       "position": [
         -40,
-        540
+        680
       ]
     },
     {
@@ -327,7 +391,7 @@
       "typeVersion": 2.2,
       "position": [
         220,
-        540
+        680
       ],
       "retryOnFail": true,
       "maxTries": 3,

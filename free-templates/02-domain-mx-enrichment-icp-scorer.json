@@ -2,20 +2,100 @@
   "name": "Company Domain MX Enrichment & AI Structured ICP Scorer",
   "nodes": [
     {
-      "parameters": {
-        "content": "## Company Domain MX Enrichment & AI Structured ICP Scorer\n\n### What this solves\nScores inbound B2B leads before they touch your CRM using zero-cost Cloudflare DNS-over-HTTPS MX lookups, homepage metadata extraction, and deterministic + AI JSON Schema scoring.\n\n### Setup (3 minutes)\n1. Connect your **OpenAI API** credential on **AI Structured ICP Scorer** (or disable AI and rely on the built-in deterministic fallback branch).\n2. POST `{ \"email\": \"alex@stripe.com\" }` or `{ \"domain\": \"stripe.com\" }` to `/revops/enrich-score` (sample payloads: https://github.com/bnb-digital-studio/revops-n8n-starters).\n3. Free webmail domains (`gmail.com`, `outlook.com`, etc.) are automatically flagged and scored without wasting AI tokens.\n\nDocs & full RevOps workflow catalog: https://n8n-revops.pages.dev/",
-        "height": 360,
-        "width": 460,
-        "color": 6
-      },
       "id": "22222222-2222-4222-8222-222222222001",
-      "name": "Sticky Note - Enrichment Setup",
+      "name": "Sticky Note - Enrichment Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -500,
-        -280
-      ]
+        -920,
+        -80
+      ],
+      "parameters": {
+        "content": "## Company Domain MX Enrichment & AI Structured ICP Scorer\n\n### How it works\n- Extracts and validates the corporate domain from incoming webhook lead payloads.\n- Routes free webmail domains (`gmail.com`, `outlook.com`, etc.) to a fast deterministic `Tier C` score without consuming AI tokens.\n- Enriches corporate domains via zero-cost Cloudflare DNS-over-HTTPS MX lookups and homepage HTML title/meta extraction, then combines deterministic heuristics with structured OpenAI JSON Schema scoring (plus automatic fallback if the AI step fails).\n- Returns the enriched lead score via HTTP `200` and alerts Slack on runtime failures.\n\n### Setup\n1. Activate the workflow and copy the **Webhook Lead Domain Intake** Production URL.\n2. Connect your **OpenAI API** credential on **AI Structured ICP Scorer** (or rely on **Deterministic AI Fallback** when running without OpenAI).\n3. Connect your Slack credential on **Notify Ops Slack** for error alerts and send a test POST with `{ \"email\": \"alex@stripe.com\" }`.\n\n### Customization\n- Adjust provider scoring weights in **Compute Deterministic Signals** or modify the `freeProviders` list in **Extract Corporate Domain**.",
+        "width": 540,
+        "height": 640,
+        "color": 1
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222101",
+      "name": "Sticky Note - Domain Intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -40
+      ],
+      "parameters": {
+        "content": "### 1. Lead Intake & Corporate Filter\nNormalizes `email`/`domain` inputs and separates corporate domains from personal webmail providers.",
+        "width": 720,
+        "height": 360,
+        "color": 5
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222102",
+      "name": "Sticky Note - Free Mail Path",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        260
+      ],
+      "parameters": {
+        "content": "### Free Webmail Fast-Path\nAssigns `Tier C` instantly with zero HTTP/LLM calls.",
+        "width": 340,
+        "height": 260,
+        "color": 2
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222103",
+      "name": "Sticky Note - DNS & Metadata Enrichment",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -140
+      ],
+      "parameters": {
+        "content": "### 2. Zero-Cost DNS MX & Homepage Signals\nQueries Cloudflare DoH for mail provider (`Google Workspace` / `M365`) and parses homepage title/description tags.",
+        "width": 740,
+        "height": 360,
+        "color": 6
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222104",
+      "name": "Sticky Note - AI Scoring & Output",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -200
+      ],
+      "parameters": {
+        "content": "### 3. Structured AI Scoring + Deterministic Fallback\nRuns strict OpenAI `json_schema` scoring and merges signals, gracefully falling back to deterministic scoring if AI errors.",
+        "width": 780,
+        "height": 560,
+        "color": 4
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222105",
+      "name": "Sticky Note - Enrichment Error Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        400
+      ],
+      "parameters": {
+        "content": "### 4. Error Monitoring\nRoutes any execution errors into a formatted Slack operational alert.",
+        "width": 720,
+        "height": 300,
+        "color": 3
+      }
     },
     {
       "parameters": {
