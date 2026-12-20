@@ -2,100 +2,99 @@
   "name": "Webhook JSON Schema Validator & SHA-256 Deduplicator",
   "nodes": [
     {
-      "id": "11111111-1111-4111-8111-111111111001",
-      "name": "Sticky Note - Overview & Setup",
+      "parameters": {
+        "content": "## Webhook JSON Schema Validator & SHA-256 Deduplicator\n\n### How it works\n\n1. Receives inbound lead JSON payloads at the POST webhook endpoint.\n2. Validates required email, source, and allowed event types in JavaScript and rejects invalid payloads with HTTP 400.\n3. Hashes a canonical event key using SHA-256 and checks a bounded 24-hour ring buffer in workflow static data.\n4. Returns an idempotent HTTP 200 JSON response distinguishing fresh accepted leads from skipped duplicate retries.\n5. Captures unexpected runtime failures via Error Trigger and sends formatted alerts to Slack.\n\n### Setup steps\n\n- [ ] Activate the workflow and copy the production URL from **When Webhook Received**.\n- [ ] Connect your Slack OAuth credential on **Post Error to Slack** for runtime error notifications.\n- [ ] Set the `REVOPS_SLACK_ALERTS_CHANNEL` environment variable (or select your Slack channel in the node).\n- [ ] Send a test POST request containing JSON fields `email` and `source` to verify `200` and `400` responses.\n\n### Customization\n\nUpdate `allowedEvents` inside **Validate Lead Schema** to match your product funnel events, or connect downstream CRM sync nodes after **Respond 200 Lead Accepted**.",
+        "width": 480,
+        "height": 896
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -860,
+        -848,
+        -256
+      ],
+      "id": "11111111-1111-4111-8111-111111111001",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Receive and validate lead payload\n\nNormalizes incoming webhook JSON fields and verifies required schema constraints before downstream processing.",
+        "width": 704,
+        "height": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        16
+      ],
+      "id": "11111111-1111-4111-8111-111111111101",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Return validation error response\n\nSends structured field validation errors back to the caller with HTTP 400 status.",
+        "width": 240,
+        "height": 384,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        272
+      ],
+      "id": "11111111-1111-4111-8111-111111111102",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Hash and deduplicate event key\n\nCreates a deterministic SHA-256 hash and checks workflow static data across a 24-hour window.",
+        "width": 688,
+        "height": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
         -80
       ],
-      "parameters": {
-        "content": "## Webhook JSON Schema Validator & SHA-256 Deduplicator\n\n### How it works\n- Accepts inbound POST webhook payloads with `email`, `source`, and optional `event_type` / `event_id`.\n- Validates payload fields in JavaScript and returns an HTTP `400 VALIDATION_ERROR` response if malformed.\n- Hashes a canonical event key with n8n’s native **Crypto** node (`SHA-256`) and checks a 24-hour TTL ring buffer in `$getWorkflowStaticData('global')` (up to 5,000 keys) so duplicate retries return `200 duplicate_skipped` without Redis.\n- Valid first-time leads return `200 accepted` with normalized fields, while runtime errors alert Slack via **Workflow Error Trigger**.\n\n### Setup\n1. Activate the workflow and copy the **Inbound Webhook** Production URL.\n2. Connect your Slack credential on **Post Error to Slack** (optional for runtime alerts) and set `REVOPS_SLACK_ALERTS_CHANNEL` if overriding the default channel ID.\n3. Send a test POST request with `{ \"email\": \"lead@acme.com\", \"source\": \"pricing_page\" }`.\n\n### Customization\n- Edit `allowedEvents` in **Validate Payload Schema** to support your custom event names, or attach downstream CRM/email nodes to **Respond 200 Accepted**.",
-        "width": 520,
-        "height": 640,
-        "color": 1
-      }
-    },
-    {
-      "id": "11111111-1111-4111-8111-111111111101",
-      "name": "Sticky Note - Schema Intake",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -300,
-        -40
-      ],
-      "parameters": {
-        "content": "### 1. Webhook Intake & Schema Validation\nReceives the JSON body, normalizes email/fields, enforces valid event types, and routes invalid requests to an immediate HTTP 400.",
-        "width": 720,
-        "height": 360,
-        "color": 5
-      }
-    },
-    {
-      "id": "11111111-1111-4111-8111-111111111102",
-      "name": "Sticky Note - Invalid Payload",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        460,
-        250
-      ],
-      "parameters": {
-        "content": "### Bad Request Response\nReturns structured `VALIDATION_ERROR` details with HTTP `400`.",
-        "width": 340,
-        "height": 240,
-        "color": 2
-      }
-    },
-    {
       "id": "11111111-1111-4111-8111-111111111103",
-      "name": "Sticky Note - SHA-256 Dedup",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Send idempotent webhook response\n\nAcknowledges duplicate retries cleanly or confirms fresh lead acceptance with HTTP 200.",
+        "width": 240,
+        "height": 608,
+        "color": 7
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        460,
-        -140
+        1280,
+        -256
       ],
-      "parameters": {
-        "content": "### 2. Deterministic SHA-256 Hashing & TTL Cache\nHashes `event_id` (or normalized email + source + date) and checks workflow static data across a 24h sliding window.",
-        "width": 720,
-        "height": 360,
-        "color": 6
-      }
-    },
-    {
       "id": "11111111-1111-4111-8111-111111111104",
-      "name": "Sticky Note - Responses",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1220,
-        -220
-      ],
-      "parameters": {
-        "content": "### 3. Idempotent Webhook Responses\n- Top branch: duplicate retry safely acknowledged (`duplicate_skipped`).\n- Bottom branch: fresh lead accepted for CRM sync.",
-        "width": 340,
-        "height": 560,
-        "color": 4
-      }
+      "name": "Sticky Note4"
     },
     {
-      "id": "11111111-1111-4111-8111-111111111105",
-      "name": "Sticky Note - Error Alerts",
+      "parameters": {
+        "content": "## Alert Slack on runtime error\n\nCaptures execution failures and posts error diagnostics to your operations channel.",
+        "width": 704,
+        "height": 304,
+        "color": 7
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -300,
-        400
+        -288,
+        384
       ],
-      "parameters": {
-        "content": "### 4. Runtime Error Monitoring\nCaptures unexpected workflow execution failures and dispatches formatted diagnostics to Slack with retry protection.",
-        "width": 720,
-        "height": 300,
-        "color": 3
-      }
+      "id": "11111111-1111-4111-8111-111111111105",
+      "name": "Sticky Note5"
     },
     {
       "parameters": {
@@ -107,12 +106,12 @@
         }
       },
       "id": "11111111-1111-4111-8111-111111111002",
-      "name": "Inbound Webhook",
+      "name": "When Webhook Received",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         -240,
-        140
+        144
       ],
       "webhookId": "revops-free-01-inbound-validate"
     },
@@ -121,12 +120,12 @@
         "jsCode": "// Validate incoming webhook payload against strict RevOps lead schema\nconst raw = $input.first().json;\nconst payload = (raw && typeof raw.body === 'object' && raw.body !== null) ? raw.body : raw;\n\nconst errors = [];\nconst emailRaw = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nif (!emailRaw || !emailRegex.test(emailRaw)) {\n  errors.push({ field: 'email', code: 'INVALID_EMAIL', message: 'A valid email address is required.' });\n}\n\nconst sourceRaw = typeof payload.source === 'string' ? payload.source.trim() : '';\nif (!sourceRaw || sourceRaw.length < 2 || sourceRaw.length > 64) {\n  errors.push({ field: 'source', code: 'INVALID_SOURCE', message: 'source must be a string between 2 and 64 characters.' });\n}\n\nconst eventType = typeof payload.event_type === 'string' && payload.event_type.trim()\n  ? payload.event_type.trim().toLowerCase()\n  : 'lead_submitted';\n\nconst allowedEvents = ['lead_submitted', 'demo_requested', 'trial_started', 'contact_updated'];\nif (!allowedEvents.includes(eventType)) {\n  errors.push({ field: 'event_type', code: 'UNSUPPORTED_EVENT', message: `event_type must be one of: ${allowedEvents.join(', ')}` });\n}\n\nconst company = typeof payload.company === 'string' ? payload.company.trim().slice(0, 120) : '';\nconst fullName = typeof payload.full_name === 'string' ? payload.full_name.trim().slice(0, 120) : '';\nconst eventId = typeof payload.event_id === 'string' ? payload.event_id.trim().slice(0, 128) : '';\n\n// Canonical key ensures identical retries produce the exact same SHA-256 hash\nconst canonicalKey = eventId\n  ? `evt:${eventId}`\n  : `lead:${emailRaw}|${sourceRaw.toLowerCase()}|${eventType}|${new Date().toISOString().slice(0, 10)}`;\n\nreturn [{\n  json: {\n    isValid: errors.length === 0,\n    errors,\n    canonicalKey,\n    normalizedLead: {\n      email: emailRaw,\n      full_name: fullName,\n      company,\n      source: sourceRaw,\n      event_type: eventType,\n      event_id: eventId || null,\n      received_at: new Date().toISOString()\n    }\n  }\n}];"
       },
       "id": "11111111-1111-4111-8111-111111111003",
-      "name": "Validate Payload Schema",
+      "name": "Validate Lead Schema",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        20,
-        140
+        16,
+        144
       ]
     },
     {
@@ -155,12 +154,12 @@
         "options": {}
       },
       "id": "11111111-1111-4111-8111-111111111004",
-      "name": "Is Schema Valid?",
+      "name": "If Schema Is Valid",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        280,
-        140
+        272,
+        144
       ]
     },
     {
@@ -184,8 +183,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        540,
-        340
+        544,
+        480
       ]
     },
     {
@@ -197,12 +196,12 @@
         "encoding": "hex"
       },
       "id": "11111111-1111-4111-8111-111111111006",
-      "name": "Compute SHA-256 Idempotency Key",
+      "name": "Hash SHA-256 Event Key",
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 1,
       "position": [
-        540,
-        40
+        544,
+        48
       ]
     },
     {
@@ -210,12 +209,12 @@
         "jsCode": "// Check workflow static data with a 24h TTL ring-buffer (max 5000 keys) for zero-cost dedup\nconst item = $input.first().json;\nconst key = item.idempotencyKey;\nconst now = Date.now();\nconst ttlMs = 24 * 60 * 60 * 1000;\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenKeys || typeof staticData.seenKeys !== 'object') {\n  staticData.seenKeys = {};\n}\n\n// Prune expired entries to keep staticData bounded\nfor (const [k, ts] of Object.entries(staticData.seenKeys)) {\n  if (typeof ts !== 'number' || now - ts > ttlMs) {\n    delete staticData.seenKeys[k];\n  }\n}\n\nconst keys = Object.keys(staticData.seenKeys);\nif (keys.length > 5000) {\n  const oldest = keys.sort((a, b) => staticData.seenKeys[a] - staticData.seenKeys[b]).slice(0, keys.length - 4000);\n  for (const k of oldest) delete staticData.seenKeys[k];\n}\n\nconst isDuplicate = Boolean(staticData.seenKeys[key]);\nif (!isDuplicate) {\n  staticData.seenKeys[key] = now;\n}\n\nreturn [{\n  json: {\n    ...item,\n    isDuplicate,\n    dedupCheckedAt: new Date(now).toISOString()\n  }\n}];"
       },
       "id": "11111111-1111-4111-8111-111111111007",
-      "name": "Check & Store Dedup Key",
+      "name": "Check and Store Dedup Key",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         800,
-        40
+        48
       ]
     },
     {
@@ -244,12 +243,12 @@
         "options": {}
       },
       "id": "11111111-1111-4111-8111-111111111008",
-      "name": "Is Duplicate Event?",
+      "name": "If Duplicate Event",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1040,
-        40
+        48
       ]
     },
     {
@@ -273,8 +272,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1300,
-        -60
+        1328,
+        -48
       ]
     },
     {
@@ -294,12 +293,12 @@
         }
       },
       "id": "11111111-1111-4111-8111-111111111010",
-      "name": "Respond 200 Accepted",
+      "name": "Respond 200 Lead Accepted",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1300,
-        160
+        1328,
+        176
       ]
     },
     {
@@ -310,7 +309,7 @@
       "typeVersion": 1,
       "position": [
         -240,
-        520
+        512
       ]
     },
     {
@@ -318,12 +317,12 @@
         "jsCode": "const err = $input.first().json;\nreturn [{\n  json: {\n    alertText: `:rotating_light: *Webhook Validator Error*\\n*Workflow:* ${err.workflow?.name || 'Webhook Validator'}\\n*Node:* ${err.execution?.lastNodeExecuted || 'unknown'}\\n*Message:* ${err.execution?.error?.message || 'Unexpected error'}\\n*Execution ID:* ${err.execution?.id || 'n/a'}`\n  }\n}];"
       },
       "id": "11111111-1111-4111-8111-111111111012",
-      "name": "Format Error Alert",
+      "name": "Format Slack Error Alert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        20,
-        520
+        16,
+        512
       ]
     },
     {
@@ -344,8 +343,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        280,
-        520
+        272,
+        512
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -359,33 +358,33 @@
     }
   ],
   "connections": {
-    "Inbound Webhook": {
+    "When Webhook Received": {
       "main": [
         [
           {
-            "node": "Validate Payload Schema",
+            "node": "Validate Lead Schema",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Validate Payload Schema": {
+    "Validate Lead Schema": {
       "main": [
         [
           {
-            "node": "Is Schema Valid?",
+            "node": "If Schema Is Valid",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is Schema Valid?": {
+    "If Schema Is Valid": {
       "main": [
         [
           {
-            "node": "Compute SHA-256 Idempotency Key",
+            "node": "Hash SHA-256 Event Key",
             "type": "main",
             "index": 0
           }
@@ -399,29 +398,29 @@
         ]
       ]
     },
-    "Compute SHA-256 Idempotency Key": {
+    "Hash SHA-256 Event Key": {
       "main": [
         [
           {
-            "node": "Check & Store Dedup Key",
+            "node": "Check and Store Dedup Key",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Check & Store Dedup Key": {
+    "Check and Store Dedup Key": {
       "main": [
         [
           {
-            "node": "Is Duplicate Event?",
+            "node": "If Duplicate Event",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is Duplicate Event?": {
+    "If Duplicate Event": {
       "main": [
         [
           {
@@ -432,7 +431,7 @@
         ],
         [
           {
-            "node": "Respond 200 Accepted",
+            "node": "Respond 200 Lead Accepted",
             "type": "main",
             "index": 0
           }
@@ -443,14 +442,14 @@
       "main": [
         [
           {
-            "node": "Format Error Alert",
+            "node": "Format Slack Error Alert",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Error Alert": {
+    "Format Slack Error Alert": {
       "main": [
         [
           {

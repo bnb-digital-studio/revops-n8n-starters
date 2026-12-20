@@ -2,84 +2,83 @@
   "name": "Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary",
   "nodes": [
     {
-      "id": "33333333-3333-4333-8333-333333333001",
-      "name": "Sticky Note - CRM Rate Limiter Overview",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -940,
-        -100
-      ],
       "parameters": {
-        "content": "## Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary\n\n### How it works\n- Accepts lead batches either via **Webhook Batch Intake** or **Subworkflow Trigger** and normalizes each record.\n- Uses **Split In Batches (Rate Limiter)** (`5` records per batch) paired with a **Wait** window so HubSpot and Notion APIs never return `429 Too Many Requests`.\n- Isolates failed CRM writes via `continueErrorOutput` so one bad contact never halts the batch, then posts a consolidated run summary to Slack.\n\n### Setup\n1. Set environment variables: `REVOPS_CRM_TARGET` (`hubspot` or `notion`), `REVOPS_NOTION_CRM_DB_ID` (when using Notion), and `REVOPS_SLACK_ALERTS_CHANNEL`.\n2. Connect your **HubSpot OAuth2** (or **Notion API**) credential and **Slack RevOps Bot** credential.\n3. Trigger manually, call as a sub-workflow, or POST `{ \"records\": [{ \"email\": \"lead@acme.com\", \"firstName\": \"Alex\" }] }` to `/revops/crm-batch-upsert`.\n\n### Customization\n- Tune `batchSize` on **Split In Batches** or the pause duration in **Wait Rate-Limit Window** to match your CRM API tier.",
-        "width": 540,
-        "height": 640,
-        "color": 1
-      }
-    },
-    {
-      "id": "33333333-3333-4333-8333-333333333101",
-      "name": "Sticky Note - Batch Intake",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -360,
-        -100
-      ],
-      "parameters": {
-        "content": "### 1. Dual Triggers & Normalization\nAccepts webhook JSON arrays or parent sub-workflow items and standardizes target CRM routing.",
+        "content": "## Rate-Limited CRM Upsert (HubSpot / Notion) & Slack Summary\n\n### How it works\n\n1. Accepts lead arrays via webhook or parent sub-workflow execution and normalizes contact fields.\n2. Splits records into small batches of five with wait intervals to prevent CRM API rate-limit errors.\n3. Routes each lead to HubSpot or Notion while isolating failed writes so bad records never stop the batch.\n4. Aggregates batch completion counts and posts a summary report plus unexpected error alerts to Slack.\n\n### Setup steps\n\n- [ ] Set `REVOPS_CRM_TARGET` (`hubspot` or `notion`), `REVOPS_NOTION_CRM_DB_ID` if using Notion, and `REVOPS_SLACK_ALERTS_CHANNEL`.\n- [ ] Connect **HubSpot OAuth2** or **Notion API** credentials on the CRM write nodes.\n- [ ] Connect your **Slack RevOps Bot** credential on both Slack notification nodes.\n- [ ] Send a test batch POST to `/revops/crm-batch-upsert` with `{ \"records\": [{ \"email\": \"alex@acme.com\" }] }`.\n\n### Customization\n\nTune `batchSize` inside **Loop Over Record Batches** or adjust **Wait Rate-Limit Window** duration to match your CRM API tier limits.",
         "width": 480,
+        "height": 896
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        -352
+      ],
+      "id": "33333333-3333-4333-8333-333333333001",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Accept and normalize lead batches\n\nSupports webhook or sub-workflow triggers and standardizes contact properties for CRM routing.",
+        "width": 448,
         "height": 480,
-        "color": 5
-      }
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -64
+      ],
+      "id": "33333333-3333-4333-8333-333333333101",
+      "name": "Sticky Note1"
     },
     {
+      "parameters": {
+        "content": "## Summarize batch run in Slack\n\nAggregates synced and failed record counts after loop completion and notifies Slack.",
+        "width": 464,
+        "height": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        464,
+        -352
+      ],
       "id": "33333333-3333-4333-8333-333333333102",
-      "name": "Sticky Note - Rate-Limited Loop",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Rate-limit and isolate CRM upserts\n\nProcesses batches of five across HubSpot or Notion, captures per-item errors, and pauses between batches.",
+        "width": 1264,
+        "height": 496,
+        "color": 7
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        160,
-        20
+        192,
+        32
       ],
-      "parameters": {
-        "content": "### 2. Rate-Limited Upsert Loop (5/batch + Error Isolation)\nRoutes each record to HubSpot or Notion, captures per-item write errors without aborting, and pauses between batches.",
-        "width": 1260,
-        "height": 520,
-        "color": 6
-      }
-    },
-    {
       "id": "33333333-3333-4333-8333-333333333103",
-      "name": "Sticky Note - Slack Summary",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        420,
-        -320
-      ],
-      "parameters": {
-        "content": "### 3. Batch Completion Summary\nAggregates synced vs failed counts after the final batch and notifies Slack.",
-        "width": 520,
-        "height": 300,
-        "color": 4
-      }
+      "name": "Sticky Note3"
     },
     {
-      "id": "33333333-3333-4333-8333-333333333104",
-      "name": "Sticky Note - CRM Error Alerts",
+      "parameters": {
+        "content": "## Handle unexpected workflow errors\n\nFormats global runtime errors outside item-level isolation and sends diagnostics to Slack.",
+        "width": 704,
+        "height": 304,
+        "color": 7
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -360,
-        560
+        -352,
+        576
       ],
-      "parameters": {
-        "content": "### 4. Global Error Handler\nSends execution diagnostics to Slack if an unexpected failure occurs outside item error isolation.",
-        "width": 720,
-        "height": 280,
-        "color": 3
-      }
+      "id": "33333333-3333-4333-8333-333333333104",
+      "name": "Sticky Note4"
     },
     {
       "parameters": {
@@ -89,12 +88,12 @@
         "options": {}
       },
       "id": "33333333-3333-4333-8333-333333333002",
-      "name": "Webhook Batch Intake",
+      "name": "When Batch Webhook Received",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        -300,
-        60
+        -304,
+        64
       ],
       "webhookId": "revops-free-03-crm-batch-upsert"
     },
@@ -107,7 +106,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        -300,
+        -304,
         240
       ]
     },
@@ -120,8 +119,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -40,
-        140
+        -48,
+        144
       ]
     },
     {
@@ -132,12 +131,12 @@
         }
       },
       "id": "33333333-3333-4333-8333-333333333005",
-      "name": "Split In Batches (Rate Limiter)",
+      "name": "Loop Over Record Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        220,
-        140
+        240,
+        240
       ]
     },
     {
@@ -197,11 +196,11 @@
         }
       },
       "id": "33333333-3333-4333-8333-333333333006",
-      "name": "Route CRM Target",
+      "name": "Route by CRM Target",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        480,
+        512,
         240
       ]
     },
@@ -217,12 +216,12 @@
         }
       },
       "id": "33333333-3333-4333-8333-333333333007",
-      "name": "HubSpot Upsert Contact",
+      "name": "Upsert Contact in HubSpot",
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.1,
       "position": [
-        760,
-        140
+        784,
+        144
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -259,12 +258,12 @@
         }
       },
       "id": "33333333-3333-4333-8333-333333333008",
-      "name": "Notion Create CRM Record",
+      "name": "Create Record in Notion",
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
       "position": [
-        760,
-        360
+        784,
+        368
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -282,12 +281,12 @@
         "jsCode": "const item = $input.first().json;\nreturn [{\n  json: {\n    status: 'failed',\n    email: item.email || 'unknown',\n    error: item.error?.message || 'CRM upsert failed after retries'\n  }\n}];"
       },
       "id": "33333333-3333-4333-8333-333333333009",
-      "name": "Capture Failed Record",
+      "name": "Capture Failed CRM Record",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1020,
-        380
+        1056,
+        368
       ]
     },
     {
@@ -300,7 +299,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1260,
+        1312,
         240
       ]
     },
@@ -313,8 +312,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        480,
-        -160
+        512,
+        -224
       ]
     },
     {
@@ -335,8 +334,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        760,
-        -160
+        784,
+        -224
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -355,8 +354,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        -300,
-        680
+        -304,
+        704
       ]
     },
     {
@@ -368,8 +367,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -40,
-        680
+        -48,
+        704
       ]
     },
     {
@@ -390,8 +389,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        220,
-        680
+        208,
+        704
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -405,7 +404,7 @@
     }
   ],
   "connections": {
-    "Webhook Batch Intake": {
+    "When Batch Webhook Received": {
       "main": [
         [
           {
@@ -431,14 +430,14 @@
       "main": [
         [
           {
-            "node": "Split In Batches (Rate Limiter)",
+            "node": "Loop Over Record Batches",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Split In Batches (Rate Limiter)": {
+    "Loop Over Record Batches": {
       "main": [
         [
           {
@@ -449,50 +448,32 @@
         ],
         [
           {
-            "node": "Route CRM Target",
+            "node": "Route by CRM Target",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Route CRM Target": {
+    "Route by CRM Target": {
       "main": [
         [
           {
-            "node": "HubSpot Upsert Contact",
+            "node": "Upsert Contact in HubSpot",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Notion Create CRM Record",
+            "node": "Create Record in Notion",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HubSpot Upsert Contact": {
-      "main": [
-        [
-          {
-            "node": "Wait Rate-Limit Window",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Capture Failed Record",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notion Create CRM Record": {
+    "Upsert Contact in HubSpot": {
       "main": [
         [
           {
@@ -503,14 +484,32 @@
         ],
         [
           {
-            "node": "Capture Failed Record",
+            "node": "Capture Failed CRM Record",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Capture Failed Record": {
+    "Create Record in Notion": {
+      "main": [
+        [
+          {
+            "node": "Wait Rate-Limit Window",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Failed CRM Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capture Failed CRM Record": {
       "main": [
         [
           {
@@ -525,7 +524,7 @@
       "main": [
         [
           {
-            "node": "Split In Batches (Rate Limiter)",
+            "node": "Loop Over Record Batches",
             "type": "main",
             "index": 0
           }

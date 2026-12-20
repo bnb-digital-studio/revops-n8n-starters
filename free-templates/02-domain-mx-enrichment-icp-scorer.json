@@ -2,100 +2,99 @@
   "name": "Company Domain MX Enrichment & AI Structured ICP Scorer",
   "nodes": [
     {
-      "id": "22222222-2222-4222-8222-222222222001",
-      "name": "Sticky Note - Enrichment Overview",
+      "parameters": {
+        "content": "## Company Domain MX Enrichment & AI Structured ICP Scorer\n\n### How it works\n\n1. Receives inbound lead email or domain payloads from a POST webhook.\n2. Separates free webmail providers from corporate domains so consumer leads skip costly HTTP and AI steps.\n3. Queries Cloudflare DNS-over-HTTPS for MX records and extracts homepage title and metadata tags.\n4. Scores corporate accounts using structured OpenAI JSON Schema output with an automatic deterministic fallback.\n5. Returns the enriched tier and score via HTTP 200 while routing runtime failures to Slack.\n\n### Setup steps\n\n- [ ] Activate the workflow and copy the production URL from **When Lead Domain Received**.\n- [ ] Connect your **OpenAI API** credential on **Score Lead With OpenAI** (or rely on **Compute Fallback Fit Score**).\n- [ ] Connect your Slack credential on **Notify Ops Slack** and set `REVOPS_SLACK_ALERTS_CHANNEL`.\n- [ ] Test by sending a POST JSON body with `{ \"email\": \"alex@stripe.com\" }` or `{ \"email\": \"test@gmail.com\" }`.\n\n### Customization\n\nAdjust mail-provider score weights in **Compute Domain Fit Signals** or expand the `freeProviders` set inside **Extract Corporate Domain**.",
+        "width": 480,
+        "height": 880
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -920,
+        -896,
+        -176
+      ],
+      "id": "22222222-2222-4222-8222-222222222001",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Filter corporate lead domains\n\nExtracts normalized email domains and routes personal webmail addresses away from enrichment.",
+        "width": 704,
+        "height": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        16
+      ],
+      "id": "22222222-2222-4222-8222-222222222101",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Score free webmail leads\n\nAssigns a baseline Tier C nurture score immediately without external requests.",
+        "width": 240,
+        "height": 352,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        288
+      ],
+      "id": "22222222-2222-4222-8222-222222222102",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Enrich DNS and homepage signals\n\nFetches Cloudflare DoH MX records and parses company website metadata into scoring signals.",
+        "width": 704,
+        "height": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
         -80
       ],
-      "parameters": {
-        "content": "## Company Domain MX Enrichment & AI Structured ICP Scorer\n\n### How it works\n- Extracts and validates the corporate domain from incoming webhook lead payloads.\n- Routes free webmail domains (`gmail.com`, `outlook.com`, etc.) to a fast deterministic `Tier C` score without consuming AI tokens.\n- Enriches corporate domains via zero-cost Cloudflare DNS-over-HTTPS MX lookups and homepage HTML title/meta extraction, then combines deterministic heuristics with structured OpenAI JSON Schema scoring (plus automatic fallback if the AI step fails).\n- Returns the enriched lead score via HTTP `200` and alerts Slack on runtime failures.\n\n### Setup\n1. Activate the workflow and copy the **Webhook Lead Domain Intake** Production URL.\n2. Connect your **OpenAI API** credential on **AI Structured ICP Scorer** (or rely on **Deterministic AI Fallback** when running without OpenAI).\n3. Connect your Slack credential on **Notify Ops Slack** for error alerts and send a test POST with `{ \"email\": \"alex@stripe.com\" }`.\n\n### Customization\n- Adjust provider scoring weights in **Compute Deterministic Signals** or modify the `freeProviders` list in **Extract Corporate Domain**.",
-        "width": 540,
-        "height": 640,
-        "color": 1
-      }
-    },
-    {
-      "id": "22222222-2222-4222-8222-222222222101",
-      "name": "Sticky Note - Domain Intake",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -340,
-        -40
-      ],
-      "parameters": {
-        "content": "### 1. Lead Intake & Corporate Filter\nNormalizes `email`/`domain` inputs and separates corporate domains from personal webmail providers.",
-        "width": 720,
-        "height": 360,
-        "color": 5
-      }
-    },
-    {
-      "id": "22222222-2222-4222-8222-222222222102",
-      "name": "Sticky Note - Free Mail Path",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        420,
-        260
-      ],
-      "parameters": {
-        "content": "### Free Webmail Fast-Path\nAssigns `Tier C` instantly with zero HTTP/LLM calls.",
-        "width": 340,
-        "height": 260,
-        "color": 2
-      }
-    },
-    {
       "id": "22222222-2222-4222-8222-222222222103",
-      "name": "Sticky Note - DNS & Metadata Enrichment",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Score lead and respond\n\nCombines structured OpenAI evaluation with deterministic fallback scoring and returns HTTP 200.",
+        "width": 736,
+        "height": 528,
+        "color": 7
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        420,
-        -140
+        1232,
+        -176
       ],
-      "parameters": {
-        "content": "### 2. Zero-Cost DNS MX & Homepage Signals\nQueries Cloudflare DoH for mail provider (`Google Workspace` / `M365`) and parses homepage title/description tags.",
-        "width": 740,
-        "height": 360,
-        "color": 6
-      }
-    },
-    {
       "id": "22222222-2222-4222-8222-222222222104",
-      "name": "Sticky Note - AI Scoring & Output",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1200,
-        -200
-      ],
-      "parameters": {
-        "content": "### 3. Structured AI Scoring + Deterministic Fallback\nRuns strict OpenAI `json_schema` scoring and merges signals, gracefully falling back to deterministic scoring if AI errors.",
-        "width": 780,
-        "height": 560,
-        "color": 4
-      }
+      "name": "Sticky Note4"
     },
     {
-      "id": "22222222-2222-4222-8222-222222222105",
-      "name": "Sticky Note - Enrichment Error Alerts",
+      "parameters": {
+        "content": "## Monitor enrichment errors\n\nFormats workflow failure diagnostics and notifies your Slack alerts channel.",
+        "width": 704,
+        "height": 272,
+        "color": 7
+      },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -340,
-        400
+        -336,
+        432
       ],
-      "parameters": {
-        "content": "### 4. Error Monitoring\nRoutes any execution errors into a formatted Slack operational alert.",
-        "width": 720,
-        "height": 300,
-        "color": 3
-      }
+      "id": "22222222-2222-4222-8222-222222222105",
+      "name": "Sticky Note5"
     },
     {
       "parameters": {
@@ -105,12 +104,12 @@
         "options": {}
       },
       "id": "22222222-2222-4222-8222-222222222002",
-      "name": "Webhook Lead Domain Intake",
+      "name": "When Lead Domain Received",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        -280,
-        140
+        -288,
+        144
       ],
       "webhookId": "revops-free-02-enrich-score"
     },
@@ -123,8 +122,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -20,
-        140
+        -32,
+        144
       ]
     },
     {
@@ -153,12 +152,12 @@
         "options": {}
       },
       "id": "22222222-2222-4222-8222-222222222004",
-      "name": "Is Corporate Domain?",
+      "name": "If Corporate Domain",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        220,
-        140
+        224,
+        144
       ]
     },
     {
@@ -171,7 +170,7 @@
       "typeVersion": 2,
       "position": [
         480,
-        360
+        480
       ]
     },
     {
@@ -192,12 +191,12 @@
         }
       },
       "id": "22222222-2222-4222-8222-222222222006",
-      "name": "DNS MX Lookup (Cloudflare DoH)",
+      "name": "Fetch DNS MX Records",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         480,
-        40
+        48
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -227,8 +226,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        740,
-        40
+        736,
+        48
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -237,15 +236,15 @@
     },
     {
       "parameters": {
-        "jsCode": "const base = $('Extract Corporate Domain').first().json;\nconst dns = $('DNS MX Lookup (Cloudflare DoH)').first().json;\nconst pageData = $input.first().json;\n\nconst answers = Array.isArray(dns.Answer) ? dns.Answer : [];\nconst mxRecords = answers.map(a => String(a.data || '').toLowerCase());\nconst mxJoined = mxRecords.join(' ');\n\nlet mailProvider = 'custom_smtp';\nif (mxJoined.includes('google') || mxJoined.includes('aspmx')) mailProvider = 'google_workspace';\nelse if (mxJoined.includes('outlook') || mxJoined.includes('protection.outlook')) mailProvider = 'microsoft_365';\nelse if (mxJoined.includes('mimecast') || mxJoined.includes('pphosted')) mailProvider = 'enterprise_secure_gateway';\nelse if (mxRecords.length === 0) mailProvider = 'no_mx_found';\n\nconst html = typeof pageData.data === 'string' ? pageData.data : (typeof pageData.body === 'string' ? pageData.body : '');\nconst titleMatch = html.match(/<title[^>]*>([^<]{1,180})<\\/title>/i);\nconst descMatch = html.match(/<meta[^>]*name=[\"']description[\"'][^>]*content=[\"']([^\"']{1,300})[\"']/i);\nconst title = titleMatch ? titleMatch[1].replace(/\\s+/g, ' ').trim() : '';\nconst description = descMatch ? descMatch[1].replace(/\\s+/g, ' ').trim() : '';\nconst lowerHtml = html.toLowerCase();\n\nlet deterministicScore = 10;\nconst signals = [];\nif (mxRecords.length > 0) { deterministicScore += 15; signals.push(`Valid MX (${mailProvider})`); }\nif (mailProvider === 'enterprise_secure_gateway') { deterministicScore += 10; signals.push('Enterprise email security gateway'); }\nif (title) { deterministicScore += 10; signals.push('Active HTTPS website'); }\nif (lowerHtml.includes('pricing') || lowerHtml.includes('demo') || lowerHtml.includes('enterprise')) {\n  deterministicScore += 10;\n  signals.push('B2B SaaS / commercial signals on homepage');\n}\nif (/(vp|head|director|chief|cro|cto|ceo|founder)/i.test(base.jobTitle || '')) {\n  deterministicScore += 5;\n  signals.push('Decision-maker job title');\n}\n\nreturn [{\n  json: {\n    domain: base.domain,\n    email: base.email,\n    jobTitle: base.jobTitle,\n    mailProvider,\n    mxCount: mxRecords.length,\n    siteTitle: title,\n    siteDescription: description,\n    deterministicScore: Math.min(60, deterministicScore),\n    signals\n  }\n}];"
+        "jsCode": "const base = $('Extract Corporate Domain').first().json;\nconst dns = $('Fetch DNS MX Records').first().json;\nconst pageData = $input.first().json;\n\nconst answers = Array.isArray(dns.Answer) ? dns.Answer : [];\nconst mxRecords = answers.map(a => String(a.data || '').toLowerCase());\nconst mxJoined = mxRecords.join(' ');\n\nlet mailProvider = 'custom_smtp';\nif (mxJoined.includes('google') || mxJoined.includes('aspmx')) mailProvider = 'google_workspace';\nelse if (mxJoined.includes('outlook') || mxJoined.includes('protection.outlook')) mailProvider = 'microsoft_365';\nelse if (mxJoined.includes('mimecast') || mxJoined.includes('pphosted')) mailProvider = 'enterprise_secure_gateway';\nelse if (mxRecords.length === 0) mailProvider = 'no_mx_found';\n\nconst html = typeof pageData.data === 'string' ? pageData.data : (typeof pageData.body === 'string' ? pageData.body : '');\nconst titleMatch = html.match(/<title[^>]*>([^<]{1,180})<\\/title>/i);\nconst descMatch = html.match(/<meta[^>]*name=[\"']description[\"'][^>]*content=[\"']([^\"']{1,300})[\"']/i);\nconst title = titleMatch ? titleMatch[1].replace(/\\s+/g, ' ').trim() : '';\nconst description = descMatch ? descMatch[1].replace(/\\s+/g, ' ').trim() : '';\nconst lowerHtml = html.toLowerCase();\n\nlet deterministicScore = 10;\nconst signals = [];\nif (mxRecords.length > 0) { deterministicScore += 15; signals.push(`Valid MX (${mailProvider})`); }\nif (mailProvider === 'enterprise_secure_gateway') { deterministicScore += 10; signals.push('Enterprise email security gateway'); }\nif (title) { deterministicScore += 10; signals.push('Active HTTPS website'); }\nif (lowerHtml.includes('pricing') || lowerHtml.includes('demo') || lowerHtml.includes('enterprise')) {\n  deterministicScore += 10;\n  signals.push('B2B SaaS / commercial signals on homepage');\n}\nif (/(vp|head|director|chief|cro|cto|ceo|founder)/i.test(base.jobTitle || '')) {\n  deterministicScore += 5;\n  signals.push('Decision-maker job title');\n}\n\nreturn [{\n  json: {\n    domain: base.domain,\n    email: base.email,\n    jobTitle: base.jobTitle,\n    mailProvider,\n    mxCount: mxRecords.length,\n    siteTitle: title,\n    siteDescription: description,\n    deterministicScore: Math.min(60, deterministicScore),\n    signals\n  }\n}];"
       },
       "id": "22222222-2222-4222-8222-222222222008",
-      "name": "Compute Deterministic Signals",
+      "name": "Compute Domain Fit Signals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1000,
-        40
+        992,
+        48
       ]
     },
     {
@@ -262,12 +261,12 @@
         }
       },
       "id": "22222222-2222-4222-8222-222222222009",
-      "name": "AI Structured ICP Scorer",
+      "name": "Score Lead With OpenAI",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1260,
-        40
+        1280,
+        48
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -282,28 +281,28 @@
     },
     {
       "parameters": {
-        "jsCode": "const enriched = $('Compute Deterministic Signals').first().json;\nconst aiRaw = $input.first().json;\nlet aiParsed = { fit_score: 20, tier: 'B', industry_guess: 'B2B Services', icp_reasons: ['AI response parsed with defaults'], recommended_action: 'sdr_outreach' };\ntry {\n  const content = aiRaw.choices?.[0]?.message?.content;\n  if (content) aiParsed = JSON.parse(content);\n} catch (_) {}\n\nconst finalScore = Math.min(100, enriched.deterministicScore + (Number(aiParsed.fit_score) || 0));\nconst finalTier = finalScore >= 75 ? 'A' : (finalScore >= 50 ? 'B' : 'C');\n\nreturn [{\n  json: {\n    domain: enriched.domain,\n    email: enriched.email,\n    icpScore: finalScore,\n    tier: finalTier,\n    mailProvider: enriched.mailProvider,\n    signals: enriched.signals,\n    siteTitle: enriched.siteTitle,\n    aiAnalysis: aiParsed\n  }\n}];"
+        "jsCode": "const enriched = $('Compute Domain Fit Signals').first().json;\nconst aiRaw = $input.first().json;\nlet aiParsed = { fit_score: 20, tier: 'B', industry_guess: 'B2B Services', icp_reasons: ['AI response parsed with defaults'], recommended_action: 'sdr_outreach' };\ntry {\n  const content = aiRaw.choices?.[0]?.message?.content;\n  if (content) aiParsed = JSON.parse(content);\n} catch (_) {}\n\nconst finalScore = Math.min(100, enriched.deterministicScore + (Number(aiParsed.fit_score) || 0));\nconst finalTier = finalScore >= 75 ? 'A' : (finalScore >= 50 ? 'B' : 'C');\n\nreturn [{\n  json: {\n    domain: enriched.domain,\n    email: enriched.email,\n    icpScore: finalScore,\n    tier: finalTier,\n    mailProvider: enriched.mailProvider,\n    signals: enriched.signals,\n    siteTitle: enriched.siteTitle,\n    aiAnalysis: aiParsed\n  }\n}];"
       },
       "id": "22222222-2222-4222-8222-222222222010",
-      "name": "Combine Deterministic + AI Score",
+      "name": "Combine Deterministic AI Score",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1520,
-        -40
+        1536,
+        -48
       ]
     },
     {
       "parameters": {
-        "jsCode": "const enriched = $('Compute Deterministic Signals').first().json;\nconst scaledScore = Math.min(100, Math.round((enriched.deterministicScore / 60) * 100));\nconst tier = scaledScore >= 75 ? 'A' : (scaledScore >= 50 ? 'B' : 'C');\n\nreturn [{\n  json: {\n    domain: enriched.domain,\n    email: enriched.email,\n    icpScore: scaledScore,\n    tier,\n    mailProvider: enriched.mailProvider,\n    signals: [...enriched.signals, 'AI fallback: deterministic scoring applied'],\n    siteTitle: enriched.siteTitle,\n    aiAnalysis: null\n  }\n}];"
+        "jsCode": "const enriched = $('Compute Domain Fit Signals').first().json;\nconst scaledScore = Math.min(100, Math.round((enriched.deterministicScore / 60) * 100));\nconst tier = scaledScore >= 75 ? 'A' : (scaledScore >= 50 ? 'B' : 'C');\n\nreturn [{\n  json: {\n    domain: enriched.domain,\n    email: enriched.email,\n    icpScore: scaledScore,\n    tier,\n    mailProvider: enriched.mailProvider,\n    signals: [...enriched.signals, 'AI fallback: deterministic scoring applied'],\n    siteTitle: enriched.siteTitle,\n    aiAnalysis: null\n  }\n}];"
       },
       "id": "22222222-2222-4222-8222-222222222011",
-      "name": "Deterministic AI Fallback",
+      "name": "Compute Fallback Fit Score",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1520,
-        160
+        1536,
+        176
       ]
     },
     {
@@ -327,8 +326,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1800,
-        140
+        1824,
+        144
       ]
     },
     {
@@ -338,8 +337,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        -280,
-        540
+        -288,
+        544
       ]
     },
     {
@@ -347,12 +346,12 @@
         "jsCode": "const err = $input.first().json;\nreturn [{ json: { text: `:warning: *Enrichment Scorer Error*\\nNode: ${err.execution?.lastNodeExecuted || 'unknown'}\\nError: ${err.execution?.error?.message || 'Unknown error'}` } }];"
       },
       "id": "22222222-2222-4222-8222-222222222014",
-      "name": "Format Enrichment Error",
+      "name": "Format Enrichment Error Alert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -20,
-        540
+        -32,
+        544
       ]
     },
     {
@@ -373,8 +372,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        240,
-        540
+        224,
+        544
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -388,7 +387,7 @@
     }
   ],
   "connections": {
-    "Webhook Lead Domain Intake": {
+    "When Lead Domain Received": {
       "main": [
         [
           {
@@ -403,18 +402,18 @@
       "main": [
         [
           {
-            "node": "Is Corporate Domain?",
+            "node": "If Corporate Domain",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is Corporate Domain?": {
+    "If Corporate Domain": {
       "main": [
         [
           {
-            "node": "DNS MX Lookup (Cloudflare DoH)",
+            "node": "Fetch DNS MX Records",
             "type": "main",
             "index": 0
           }
@@ -439,7 +438,7 @@
         ]
       ]
     },
-    "DNS MX Lookup (Cloudflare DoH)": {
+    "Fetch DNS MX Records": {
       "main": [
         [
           {
@@ -454,50 +453,50 @@
       "main": [
         [
           {
-            "node": "Compute Deterministic Signals",
+            "node": "Compute Domain Fit Signals",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Compute Deterministic Signals",
+            "node": "Compute Domain Fit Signals",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Compute Deterministic Signals": {
+    "Compute Domain Fit Signals": {
       "main": [
         [
           {
-            "node": "AI Structured ICP Scorer",
+            "node": "Score Lead With OpenAI",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AI Structured ICP Scorer": {
+    "Score Lead With OpenAI": {
       "main": [
         [
           {
-            "node": "Combine Deterministic + AI Score",
+            "node": "Combine Deterministic AI Score",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Deterministic AI Fallback",
+            "node": "Compute Fallback Fit Score",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Combine Deterministic + AI Score": {
+    "Combine Deterministic AI Score": {
       "main": [
         [
           {
@@ -508,7 +507,7 @@
         ]
       ]
     },
-    "Deterministic AI Fallback": {
+    "Compute Fallback Fit Score": {
       "main": [
         [
           {
@@ -523,14 +522,14 @@
       "main": [
         [
           {
-            "node": "Format Enrichment Error",
+            "node": "Format Enrichment Error Alert",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Enrichment Error": {
+    "Format Enrichment Error Alert": {
       "main": [
         [
           {
